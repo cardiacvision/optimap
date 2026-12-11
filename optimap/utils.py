@@ -48,8 +48,6 @@ FILE_HASHES = {
     # used in activation map tutorial
     "doi:10.5281/zenodo.5557829/mouse_41_120ms_control_iDS.mat":
         "sha256:a8d18ab6fb6e69f8a804da1ac470e82a2249fc72ce1d23532676a231d53e54bc",
-    "mouse_41_120ms_control_MiCAM_monochrome.mp4":
-        "sha256:a3b06ddebb87c9990be2190215e341393d20e55b30cc6172baab457272d10420",
     "mouse_41_120ms_control_iDS_mask.png":
         "sha256:3646c27b9fe05099d19903790c1bed3b3ff3690ea965ded41299e3243f206a78",
     # used in CV tutorial
@@ -251,11 +249,8 @@ def download_example_data(name, known_hash=None, directory="./optimap_example_da
             name = Path(urllib.parse.urlparse(url).path).name
         known_hash = FILE_HASHES.get(url, None) if known_hash is None else known_hash
     else:
-        # files on UCSF CMS server
-        remote_path = urllib.parse.quote(f"optimap-{name}", safe="")
-        # The CMS server only allows files with a certain extensions to be uploaded.
-        # We use .webm as dummy extension to upload the files, and rename them after download.
-        url = f"https://cardiacvision.ucsf.edu/sites/g/files/tkssra16431/files/{remote_path}_.webm"
+        remote_path = urllib.parse.quote(name, safe="")
+        url = f"https://github.com/cardiacvision/optimap-data/releases/download/v1/{remote_path}"
         known_hash = FILE_HASHES.get(name, None) if known_hash is None else known_hash
         if known_hash is None:
             warnings.warn(f"WARNING: Example file '{name}' is not known. Attempting to download it anyway.", UserWarning)
