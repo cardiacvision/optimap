@@ -63,6 +63,9 @@ FILE_HASHES = {
     # used in unit tests
     "test-download-file.npy":
         "sha256:0d3cfca36d8e3ad935de4d0681ddd510c1590212a99dccb196353c8ce85b7491",
+    # used in CV computation to download pre-smoothed activation map
+    "mouse_41_activation_map.npy":
+        "sha256:6b88bef63938786a3b6b7ccd04f178b1397775907d4909a6a9fc53f6b2614956",
 }
 
 
