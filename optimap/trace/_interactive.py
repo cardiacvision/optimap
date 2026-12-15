@@ -55,6 +55,29 @@ def select_positions(image, title="Click to select positions", num_points=None, 
     return klicker.get_positions()
 
 @interactive_backend
+def add_close_button(fig, ax, buttons_store, size=0.03, pad=0.005):
+    """Add a small '[x]' button at the top-right corner of `ax`."""
+    pos = ax.get_position()
+    btn_x = pos.x1 - size
+    btn_y = pos.y1 + pad
+    btn_ax = fig.add_axes([btn_x, btn_y, size, size])
+
+    btn = Button(btn_ax, "x")
+    buttons_store.append(btn)
+
+    def on_close(event):
+        if ax in fig.axes:
+            ax.remove()
+        if btn_ax in fig.axes:
+            btn_ax.remove()
+        if btn in buttons_store:
+            buttons_store.remove(btn)
+        fig.canvas.draw_idle()
+
+    btn.on_clicked(on_close)
+    return btn
+
+@interactive_backend
 def select_position_pairs(image, title="Click to select pairs of positions", as_integers=True, **kwargs):
     """Interactive selection of positions on an image.
     Click on the image to select a position. Right click to remove a position. Close the window to finish.
@@ -86,8 +109,13 @@ def select_position_pairs(image, title="Click to select pairs of positions", as_
     ax.set_title(title)
     klicker = PointClicker(ax, as_integer=as_integers)
 
-    dialog_ax = fig.add_axes((0.30, 0.35, 0.40, 0.25), zorder=20)
+    dialog_ax = fig.add_axes((0.35, 0.20, 0.30, 0.8),
+                             zorder=20)
     dialog_ax.set_axis_off()
+    dialog_ax.patch.set_visible(True)
+    dialog_ax.patch.set_facecolor("white")
+    dialog_ax.patch.set_edgecolor("black")
+    dialog_ax.patch.set_alpha(1.0)
     dialog_ax.set_visible(False)
     dialog_ax.text(
         0.5,
@@ -95,20 +123,22 @@ def select_position_pairs(image, title="Click to select pairs of positions", as_
         "Please select an even number of points to form pairs.",
         transform=dialog_ax.transAxes,
         ha="center",
-        va="center",
+        va="top",
         wrap=True,
+        zorder=22,
+        bbox={"facecolor": "white", "edgecolor": "black", "alpha": 1.0, "pad": 8}
     )
 
-    ok_ax = fig.add_axes((0.44, 0.39, 0.12, 0.05), zorder=21)
-    ok_ax.set_visible(False)
-    ok_button = Button(ok_ax, "OK")
+    close_ax = dialog_ax.inset_axes((1.538, 0.588, 0.12, 0.06), zorder=23)
+    close_ax.set_visible(False)
+    close_button = Button(close_ax, "×")
 
     def hide_dialog(event=None):
         dialog_ax.set_visible(False)
-        ok_ax.set_visible(False)
+        close_ax.set_visible(False)
         fig.canvas.draw_idle()
 
-    ok_button.on_clicked(hide_dialog)
+    close_button.on_clicked(hide_dialog)
 
     done_ax = fig.add_axes((0.82, 0.02, 0.15, 0.05))
     done_button = Button(done_ax, "Done")
@@ -118,7 +148,7 @@ def select_position_pairs(image, title="Click to select pairs of positions", as_
             plt.close(fig)
         else:
             dialog_ax.set_visible(True)
-            ok_ax.set_visible(True)
+            close_ax.set_visible(True)
             fig.canvas.draw_idle()
 
     done_button.on_clicked(finish_selection)
