@@ -12,7 +12,7 @@ from ._core import (
     show_positions_and_traces,
 )
 from ._detrend import detrend_timeseries
-from ._interactive import select_positions, select_traces
+from ._interactive import select_positions, select_traces, select_position_pairs
 from ._normalize import normalize
 from ._points import positions_from_A_to_B, random_positions
 
@@ -23,6 +23,7 @@ __all__ = [
     "compare_traces",
 
     "show_positions",
+    "show_position_pairs"
     "show_trace",
     "show_traces",
     "show_positions_and_traces",

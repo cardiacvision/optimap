@@ -5,7 +5,7 @@ import numpy as np
 import scipy.linalg
 
 from ..image import show_image, smooth_gaussian
-from ..trace import select_positions
+from ..trace import select_position_pairs
 from ..utils import interactive_backend
 from ._core import show_activation_map
 
@@ -15,11 +15,8 @@ def select_cv_positions(activation_map, **kwargs):
     cmap = kwargs.get("cmap", "turbo")
     vmin = kwargs.get("vmin", None)
     vmax = kwargs.get("vmax", None)
-    positions = []
-    while len(positions) != 2:
-        positions = select_positions(activation_map, title="Select two points", num_points=2, cmap=cmap, vmin=vmin, vmax=vmax)
-        if len(positions) != 2:
-            print("Please select exactly two points.")
+    positions = select_position_pairs(activation_map, cmap=cmap, vmin=vmin, vmax=vmax)
+
     return positions
 
 def compute_cv(activation_map, positions=None, fps=None, space_scale=None, show=True, **kwargs):
@@ -99,6 +96,7 @@ def compute_cv(activation_map, positions=None, fps=None, space_scale=None, show=
         cv *= space_scale  # [px/s] -> [mm/s]
         cv /= 10  # [mm/s] -> [cm/s]
         space_unit = "cm"
+    num_pairs = len(cv)
 
     if show:
         fig, ax = plt.subplots()
@@ -108,6 +106,11 @@ def compute_cv(activation_map, positions=None, fps=None, space_scale=None, show=
             y = [positions[i, 0, 1], positions[i, 1, 1]]
             ax.plot(x, y, "ro-")
         title = f"CV: {np.nanmean(cv):.2f} {space_unit}/{time_unit}"
+        if num_pairs > 1:
+            title = f""
+            for i in range(num_pairs):
+                title += f"CV for pair {i+1}: {cv[i]:.2f} {space_unit}/{time_unit}\n"
+
         ax.set_title(title)
         plt.show()
     if len(cv) == 1:

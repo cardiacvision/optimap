@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+from matplotlib.widgets import Button
 import numpy as np
 
 from ..utils import _print, interactive_backend
@@ -48,6 +49,79 @@ def select_positions(image, title="Click to select positions", num_points=None, 
                 plt.close(fig)
                 
         klicker.on_point_added(check_points)
+    
+    plt.show(block=True)
+
+    return klicker.get_positions()
+
+@interactive_backend
+def select_position_pairs(image, title="Click to select pairs of positions", as_integers=True, **kwargs):
+    """Interactive selection of positions on an image.
+    Click on the image to select a position. Right click to remove a position. Close the window to finish.
+
+    If ``num_points`` is specified, the window will close automatically once that many points have been selected.
+
+    Parameters
+    ----------
+    image : 2D array
+        Image to select positions from
+    title : str, optional
+        Title for the figure, by default "Click to select positions"
+    as_integers : bool, optional
+        Return pixel coordinates if True, by default True
+    kwargs : dict, optional
+        Additional keyword arguments for :py:func:`optimap.show_image`
+
+    Returns
+    -------
+    list of tuples
+        List of selected positions
+    """
+
+    if image.ndim == 3:
+        image = image[0]
+
+    fig, ax = plt.subplots()
+    show_image(image, ax=ax, **kwargs)
+    ax.set_title(title)
+    klicker = PointClicker(ax, as_integer=as_integers)
+
+    dialog_ax = fig.add_axes((0.30, 0.35, 0.40, 0.25), zorder=20)
+    dialog_ax.set_axis_off()
+    dialog_ax.set_visible(False)
+    dialog_ax.text(
+        0.5,
+        0.62,
+        "Please select an even number of points to form pairs.",
+        transform=dialog_ax.transAxes,
+        ha="center",
+        va="center",
+        wrap=True,
+    )
+
+    ok_ax = fig.add_axes((0.44, 0.39, 0.12, 0.05), zorder=21)
+    ok_ax.set_visible(False)
+    ok_button = Button(ok_ax, "OK")
+
+    def hide_dialog(event=None):
+        dialog_ax.set_visible(False)
+        ok_ax.set_visible(False)
+        fig.canvas.draw_idle()
+
+    ok_button.on_clicked(hide_dialog)
+
+    done_ax = fig.add_axes((0.82, 0.02, 0.15, 0.05))
+    done_button = Button(done_ax, "Done")
+
+    def finish_selection(event):
+        if len(klicker.get_positions()) % 2 == 0:
+            plt.close(fig)
+        else:
+            dialog_ax.set_visible(True)
+            ok_ax.set_visible(True)
+            fig.canvas.draw_idle()
+
+    done_button.on_clicked(finish_selection)
     
     plt.show(block=True)
 
