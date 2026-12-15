@@ -111,7 +111,7 @@ def compute_cv(activation_map, positions=None, fps=None, space_scale=None, show=
             for i in range(num_pairs):
                 title += f"CV for pair {i+1}: {cv[i]:.2f} {space_unit}/{time_unit}\n"
 
-        ax.set_title(title)
+        fig.suptitle(title)
         plt.show()
     if len(cv) == 1:
         return cv.item()
