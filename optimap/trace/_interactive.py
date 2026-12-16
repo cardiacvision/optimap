@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Button
+from matplotlib.patches import Rectangle
 import numpy as np
 
 from ..utils import _print, interactive_backend
@@ -55,29 +56,6 @@ def select_positions(image, title="Click to select positions", num_points=None, 
     return klicker.get_positions()
 
 @interactive_backend
-def add_close_button(fig, ax, buttons_store, size=0.03, pad=0.005):
-    """Add a small '[x]' button at the top-right corner of `ax`."""
-    pos = ax.get_position()
-    btn_x = pos.x1 - size
-    btn_y = pos.y1 + pad
-    btn_ax = fig.add_axes([btn_x, btn_y, size, size])
-
-    btn = Button(btn_ax, "x")
-    buttons_store.append(btn)
-
-    def on_close(event):
-        if ax in fig.axes:
-            ax.remove()
-        if btn_ax in fig.axes:
-            btn_ax.remove()
-        if btn in buttons_store:
-            buttons_store.remove(btn)
-        fig.canvas.draw_idle()
-
-    btn.on_clicked(on_close)
-    return btn
-
-@interactive_backend
 def select_position_pairs(image, title="Click to select pairs of positions", as_integers=True, **kwargs):
     """Interactive selection of positions on an image.
     Click on the image to select a position. Right click to remove a position. Close the window to finish.
@@ -109,13 +87,19 @@ def select_position_pairs(image, title="Click to select pairs of positions", as_
     ax.set_title(title)
     klicker = PointClicker(ax, as_integer=as_integers)
 
-    dialog_ax = fig.add_axes((0.35, 0.20, 0.30, 0.8),
+    dialog_lbwh = (0.35, 0.20, 0.30, 0.80)
+    border_lbwh = (0.35, 0.10, 0.5, 0.5)
+    close_button_lbwh = (1.538, 0.588, 0.12, 0.06)
+    done_button_lbwh = (0.82, 0.02, 0.15, 0.05)
+
+    ## Dialog involved with data validtion (even number of points)
+
+    dialog_ax = fig.add_axes(dialog_lbwh,
                              zorder=20)
-    dialog_ax.set_axis_off()
+    dialog_ax.set_axis_off() #hide axis components
     dialog_ax.patch.set_visible(True)
     dialog_ax.patch.set_facecolor("white")
     dialog_ax.patch.set_edgecolor("black")
-    dialog_ax.patch.set_alpha(1.0)
     dialog_ax.set_visible(False)
     dialog_ax.text(
         0.5,
@@ -129,18 +113,27 @@ def select_position_pairs(image, title="Click to select pairs of positions", as_
         bbox={"facecolor": "white", "edgecolor": "black", "alpha": 1.0, "pad": 8}
     )
 
-    close_ax = dialog_ax.inset_axes((1.538, 0.588, 0.12, 0.06), zorder=23)
+    dialog_ax.add_patch(Rectangle((100, 100), 2, 6,
+             edgecolor = 'pink',
+             facecolor = 'blue',
+             fill=True,
+             lw=5))
+
+    close_ax = dialog_ax.inset_axes(close_button_lbwh, zorder=23)
     close_ax.set_visible(False)
     close_button = Button(close_ax, "×")
 
-    def hide_dialog(event=None):
+    def hide_dialog(event):
         dialog_ax.set_visible(False)
         close_ax.set_visible(False)
         fig.canvas.draw_idle()
 
     close_button.on_clicked(hide_dialog)
 
-    done_ax = fig.add_axes((0.82, 0.02, 0.15, 0.05))
+
+    ## Handle completion of point selection
+
+    done_ax = fig.add_axes(done_button_lbwh)
     done_button = Button(done_ax, "Done")
 
     def finish_selection(event):
