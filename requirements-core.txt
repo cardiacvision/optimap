@@ -1,3 +1,4 @@
+ipywidgets
 matplotlib
 mpl-pan-zoom
 numpy
@@ -5,6 +6,7 @@ packaging
 Pillow>=10.0.1
 pooch
 pymatreader
+PyQt6
 scikit-image
 scipy
 seasonal

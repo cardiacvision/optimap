@@ -19,6 +19,7 @@ if add_openmp_flags_if_available(cpp_module):
     cpp_module.extra_compile_args.append("-DUSE_OMP")
 
 core_requirements = [
+    "ipywidgets",
     "matplotlib",
     "mpl-pan-zoom",
     "numpy",
@@ -26,6 +27,7 @@ core_requirements = [
     "Pillow>=10.0.1",  # not a strict requirement, but it makes importing 16-bit PNGs more consistent
     "pooch",
     "pymatreader",
+    "PyQt6", # used for interactive backend of e.g. compute_cv
     "scikit-image",
     "scipy",
     "seasonal",

@@ -1,6 +1,5 @@
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Button
-from matplotlib.patches import Rectangle
 import numpy as np
 
 from ..utils import _print, interactive_backend
@@ -88,7 +87,6 @@ def select_position_pairs(image, title="Click to select pairs of positions", as_
     klicker = PointClicker(ax, as_integer=as_integers)
 
     dialog_lbwh = (0.35, 0.20, 0.30, 0.80)
-    border_lbwh = (0.35, 0.10, 0.5, 0.5)
     close_button_lbwh = (1.538, 0.588, 0.12, 0.06)
     done_button_lbwh = (0.82, 0.02, 0.15, 0.05)
 
@@ -113,12 +111,6 @@ def select_position_pairs(image, title="Click to select pairs of positions", as_
         bbox={"facecolor": "white", "edgecolor": "black", "alpha": 1.0, "pad": 8}
     )
 
-    dialog_ax.add_patch(Rectangle((100, 100), 2, 6,
-             edgecolor = 'pink',
-             facecolor = 'blue',
-             fill=True,
-             lw=5))
-
     close_ax = dialog_ax.inset_axes(close_button_lbwh, zorder=23)
     close_ax.set_visible(False)
     close_button = Button(close_ax, "×")
@@ -129,7 +121,6 @@ def select_position_pairs(image, title="Click to select pairs of positions", as_
         fig.canvas.draw_idle()
 
     close_button.on_clicked(hide_dialog)
-
 
     ## Handle completion of point selection
 
