@@ -18,9 +18,9 @@ The error message may look something like this:
 ```
 UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
 ```
-And the matplotlib interface will not display. The optimap core-requirements have been modified, but before the release is updated accordingly, this can be resolved by running (in the working environment):
+And the matplotlib interface will not display. `PySide6` is the library used by `optimap` to support the interactive canvas, but based on the system in use, `PyQt6` may be necessary instead; in this case, run (in the working environment):
 ```python
 pip install PyQt6        
 ```   
 
-If you encounter additional bugs, please feel free to report them at the issue page[https://github.com/cardiacvision/optimap/issues]            
+If you encounter additional bugs, please feel free to report them at the [issue page](https://github.com/cardiacvision/optimap/issues).          

@@ -1,12 +1,12 @@
-ipywidgets
 matplotlib
 mpl-pan-zoom
 numpy
+opencv-contrib-python
 packaging
 Pillow>=10.0.1
 pooch
 pymatreader
-PyQt6
+PySide6
 scikit-image
 scipy
 seasonal

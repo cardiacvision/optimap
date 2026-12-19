@@ -23,11 +23,12 @@ core_requirements = [
     "matplotlib",
     "mpl-pan-zoom",
     "numpy",
+    "opencv-contrib-python",
     "packaging",
     "Pillow>=10.0.1",  # not a strict requirement, but it makes importing 16-bit PNGs more consistent
     "pooch",
     "pymatreader",
-    "PyQt6", # used for interactive backend of e.g. compute_cv
+    "PySide6", # used for interactive backend of e.g. compute_cv
     "scikit-image",
     "scipy",
     "seasonal",
@@ -36,9 +37,7 @@ core_requirements = [
 ]
 
 recommended_requirements = [
-    "monochrome",
-    "opencv-contrib-python",
-    "PySide6",
+    "monochrome"
 ]
 
 # Update requirements-core.txt if needed
