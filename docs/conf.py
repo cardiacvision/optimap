@@ -107,6 +107,7 @@ nb_execution_timeout = 600  # seconds
 nb_execution_excludepatterns = ['tutorials/converted/*']
 nb_execution_cache_path = str(Path(__file__).parent.parent / ".jupyter_cache")
 nb_execution_raise_on_error = True
+nb_execution_show_tb = True
 
 # add_module_names = False
 # napoleon_google_docstring = False
