@@ -206,7 +206,20 @@ def load_encoded_video(filename, start_frame=0, end_frame=None, step=1, as_grey=
     data = read_video(filename, num_frames=num_frames, as_grey=as_grey)
     return data[start_frame:end_frame:step]
 
-def load_video(path, start_frame=0, frames=None, step=1, use_mmap=False, **kwargs):
+def _quarter_turns(rotate):
+    """Number of counter-clockwise 90° rotations for the `rotate` parameter of :func:`load_video`."""
+    if rotate is None:
+        return 0
+    if isinstance(rotate, str):
+        turns = {"left": 1, "right": 3}.get(rotate.lower())
+    else:
+        turns = {0: 0, 90: 1, 180: 2, 270: 3}.get(rotate % 360)
+    if turns is None:
+        msg = f"rotate has to be 'left', 'right', or a multiple of 90 degrees such as 90, -90 or 180, got {rotate!r}"
+        raise ValueError(msg)
+    return turns
+
+def load_video(path, start_frame=0, frames=None, step=1, use_mmap=False, rotate=None, **kwargs):
     """Loads a video from a file or folder, automatically detecting the file type.
 
     If ``path`` is a folder, it will load a video from a series of images in the folder.
@@ -248,6 +261,12 @@ def load_video(path, start_frame=0, frames=None, step=1, use_mmap=False, **kwarg
     use_mmap : bool, optional
         If True, uses memory mapping to load the video in read-only mode, defaults to False.
         Only supported for some file types.
+    rotate : {"left", "right"} or int, optional
+        Rotate the video, for recordings in which the heart is not upright. By default the video is not rotated.
+
+        - ``"left"`` or ``90``: 90° counter-clockwise, see also :func:`optimap.video.rotate_left`
+        - ``"right"`` or ``-90``: 90° clockwise, see also :func:`optimap.video.rotate_right`
+        - ``180``: upside down
     **kwargs : dict
         Additional arguments to pass to the video loader function
 
@@ -256,6 +275,7 @@ def load_video(path, start_frame=0, frames=None, step=1, use_mmap=False, **kwarg
     video : {t, x, y} ndarray
         Video array
     """
+    turns = _quarter_turns(rotate)
     path = Path(path)
     suffix = path.suffix.lower()
 
@@ -271,24 +291,31 @@ def load_video(path, start_frame=0, frames=None, step=1, use_mmap=False, **kwarg
         msg = f"File or folder '{path}' does not exist"
         raise FileNotFoundError(msg)
     elif path.is_dir():
-        return load_image_folder(path, start_frame=start_frame, end_frame=end_frame, step=step, **kwargs)
+        video = load_image_folder(path, start_frame=start_frame, end_frame=end_frame, step=step, **kwargs)
     elif suffix in [".tif", ".tiff"]:
-        return load_tiff(path, start_frame=start_frame, end_frame=end_frame, step=step, use_mmap=use_mmap, **kwargs)
+        video = load_tiff(path, start_frame=start_frame, end_frame=end_frame, step=step, use_mmap=use_mmap, **kwargs)
     elif suffix in [".mat"]:
-        return load_MATLAB(path, start_frame=start_frame, end_frame=end_frame, step=step, **kwargs)
+        video = load_MATLAB(path, start_frame=start_frame, end_frame=end_frame, step=step, **kwargs)
     elif suffix in [".gsd", ".gsh"]:
-        return load_SciMedia_MiCAM05(path, start_frame=start_frame, frames=frames, step=step, **kwargs)
+        video = load_SciMedia_MiCAM05(path, start_frame=start_frame, frames=frames, step=step, **kwargs)
     elif suffix in [".rsh", ".rsm", ".rsd"]:
-        return load_SciMedia_MiCAMULTIMA(path, start_frame=start_frame, frames=frames, step=step, **kwargs)
+        video = load_SciMedia_MiCAMULTIMA(path, start_frame=start_frame, frames=frames, step=step, **kwargs)
     elif suffix in [".dat"]:
-        return load_MultiRecorder(path, start_frame=start_frame, frames=frames, step=step, use_mmap=use_mmap, **kwargs)
+        video = load_MultiRecorder(path, start_frame=start_frame, frames=frames, step=step, use_mmap=use_mmap, **kwargs)
     elif suffix in [".npy"]:
-        return load_numpy(path, start_frame=start_frame, end_frame=end_frame, step=step, use_mmap=use_mmap, **kwargs)
+        video = load_numpy(path, start_frame=start_frame, end_frame=end_frame, step=step, use_mmap=use_mmap, **kwargs)
     elif suffix in [".mp4", ".avi", ".webm", ".mov", ".mkv", ".gif", ".wmv", ".m4v"]:
-        return load_encoded_video(path, start_frame=start_frame, end_frame=end_frame, step=step, **kwargs)
+        video = load_encoded_video(path, start_frame=start_frame, end_frame=end_frame, step=step, **kwargs)
     else:
         msg = f"Unable to find videoloader for file extension {suffix} (for file '{path}')"
         raise ValueError(msg)
+
+    if turns:
+        video = np.rot90(video, k=turns, axes=(1, 2))
+        if not use_mmap:
+            # np.rot90 returns a view with a different memory layout, which is slower to process
+            video = np.ascontiguousarray(video)
+    return video
 
 def load_metadata(filename):
     """Loads metadata information from a recording, automatically detecting the file type.

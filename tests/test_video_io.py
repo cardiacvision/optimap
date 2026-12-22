@@ -39,6 +39,20 @@ def test_npy_video(tmpdir):
     assert video.flags["WRITEABLE"] is False
 
 
+def test_rotate(tmpdir):
+    vid = np.random.random((8, 4, 6)).astype(np.float32)
+    filename = tmpdir / "test.npy"
+    om.save_video(filename, vid)
+
+    for rotate, k in [("left", 1), (90, 1), ("right", -1), (-90, -1), (180, 2)]:
+        for use_mmap in (False, True):
+            video = om.load_video(filename, use_mmap=use_mmap, rotate=rotate)
+            assert np.array_equal(video, np.rot90(vid, k=k, axes=(1, 2)))
+
+    with pytest.raises(ValueError, match="rotate"):
+        om.load_video(filename, rotate=45)
+
+
 def test_tiff_folder(tmpdir):
     vid = np.random.random((10, 4, 6)).astype(np.float32)
 
