@@ -66,11 +66,23 @@ jobs:
               run: |
                 mkdir -p .jupyter_cache  # otherwise jcache will ask for confirmation
                 jcache notebook -p .jupyter_cache list || true
+                python - <<'EOF'
+                import json, pathlib
+                for p in pathlib.Path("docs").rglob("*.ipynb"):
+                  nb = json.loads(p.read_text())
+                  changed = False
+                for cell in nb.get("cells", []):
+                  if cell.get("cell_type") == "code" and "skip-execution" in cell.get("metadata", {}).get("tags", []):
+                    cell["source"] = ["# skipped in CI\n"]
+                    changed = True
+                if changed:
+                  p.write_text(json.dumps(nb, indent=1) + "\n")
+                EOF
                 python -m sphinx -b dirhtml --doctree-dir docs/doctrees docs docs/_build
               env:
                 TQDM_DISABLE: "true"
                 TQDM_MININTERVAL: 60
-
+                
             - name: Sanitize ref name for docs version
               run: echo "DOCS_VERSION=${GITHUB_REF_NAME//[^A-Za-z0-9._-]/_}" >> $GITHUB_ENV
 
