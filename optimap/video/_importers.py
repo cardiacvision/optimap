@@ -1,4 +1,4 @@
-import locale
+import email.utils
 import struct
 import warnings
 from datetime import datetime
@@ -139,25 +139,18 @@ class MultiRecorderImporter:
             )
 
             dtime = f.read(24).split(b"\x00")[0].decode("utf-8")
-
-            # Only works with US local:
-            cl = locale.getlocale(locale.LC_TIME)
-            locale.setlocale(locale.LC_TIME, (None, None))
+            parsed = email.utils.parsedate(dtime)
             try:
-                self._meta["starttime"] = datetime.strptime(dtime, "%c")
+                if parsed is not None:
+                    self._meta["starttime"] = datetime(*parsed[:6])
+                else:
+                    # ISO datetime (with optional :ms) or date-only
+                    iso = dtime.rsplit(":", 1)[0] if dtime.count(":") == 3 else dtime
+                    self._meta["starttime"] = datetime.fromisoformat(iso)
             except ValueError:
-                try:
-                    dtime2 = ":".join(dtime.split(":")[:-1])
-                    self._meta["starttime"] = datetime.strptime(dtime2, "%Y-%m-%d %H:%M:%S")
-                except ValueError:
-                    try:
-                        # Some OmniRecorder files only store the date
-                        self._meta["starttime"] = datetime.strptime(dtime, "%Y-%m-%d")
-                    except ValueError:
-                        self._meta["starttime"] = datetime.fromtimestamp(0)
-                        msg = f"Could not determine video starttime from string: '{dtime}' in file '{self.filepath}'"
-                        warnings.warn(msg, UserWarning)
-            locale.setlocale(locale.LC_TIME, cl)
+                self._meta["starttime"] = datetime.fromtimestamp(0)
+                msg = f"Could not determine video starttime from string: '{dtime}' in file '{self.filepath}'"
+                warnings.warn(msg, UserWarning)
 
             self._meta["comment"] = f.read(971).rstrip(b"\x00").decode("utf-8")
         else:
